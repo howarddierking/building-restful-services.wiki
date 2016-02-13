@@ -28,3 +28,5 @@ Welcome to the building-restful-services wiki!
 * There would seem to be some nice advantages to starting from a domain-specific vocabulary (unless the mapping to an existing one is obvious) and then mapping later. Or perhaps it's just as easy to change the context later. Need to get more clarity here.
 * When I run `curl https://schema.org -i -H "accept:application/ld+json"`, the returned context is just a bunch of aliases, compact IRI prefixes, and value type definitions. I see no definitions (in RDF) for any of the actual types showcased on the Web site. What am I missing here?
   * perhaps related, if a remote context is used, is the IRI of the context used as the IRI of `@vocab`?
+
+> Yes, a remote context is the default value for `@vocab` used for term and type expansion - it is also expanded by the JSON-LD parser, at least in the playground.

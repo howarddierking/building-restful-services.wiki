@@ -2,6 +2,9 @@ Welcome to the building-restful-services wiki!
 
 # Active Questions:
 
+* What is the right/best way for creating node types (e.g. https://schema.org/Order)? From a documentation perspective, it would seem that the best way to go about this is just using regular HTML, but is this sufficient? When would I need to build out the vocabulary as a graph using RDFS or OWL?
+* More generally, what is the purpose of the node type? It's not used for validation - so is it primarily for documentation?
+* What is the right strategy for embedding one node inside of another? Is it ok to use the same `@id` value for the embedded node that I would use for the full resource?
 * What is the best way for creating vocabularies for applications? One problem when trying to reuse existing types in other vocabularies is that they don't completely line up. In that case, is it best to create a vocabulary specific to the task at hand and then use owl or rdfs to equivocate terms later?
 * Is it correct that a node type cannot be specified in the context? For example, the following does not appear to expand the node type for sioc:User. However, when I move @type into the content, the `<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>` relationship is expanded.
 

@@ -1,5 +1,3 @@
-Welcome to the building-restful-services wiki!
-
 # Active Questions:
 
 * What is the right/best way for creating node types (e.g. https://schema.org/Order)? From a documentation perspective, it would seem that the best way to go about this is just using regular HTML, but is this sufficient? When would I need to build out the vocabulary as a graph using RDFS or OWL?

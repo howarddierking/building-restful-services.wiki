@@ -45,11 +45,11 @@
         1. Client-server constraint enables the client to update indepedently
         1. Uniform interface constraint enables the server to update independently
       1. Caching should be possible at multiple layers of the system
-        1. TODO: does NGINX give the ability to showcase cache management (both headers for client caching as well as intermediate caching)
+        1. _TODO_: does NGINX give the ability to showcase cache management (both headers for client caching as well as intermediate caching)
       1. Intermediary components can be used to extend the system without impacting the clients or the servers
         1. Our use of NGINX to serve static illustrates the layered system concept as well - in this implementation, it sits on top of a file system, but it could sit over multiple Web servers and acting as a load balancer, cache, etc.
   1. DEMO: Build a simple Web client to navigate the resources
-    1. Describe the design ("hybrid-SPA")
+    1. Describe the design ("hybrid-SPA") _(consider cutting this as it doesn't really add much; may just focus on the home page)_
     1. Don't want to muddy the waters using a markup framework like Angular or React - just JSON and plain old markup generation functions
     1. Foocus on building out the dashboard page
     1. Insights that highlight the value of the process of getting to consumable
@@ -62,6 +62,7 @@
     1. Update the index resource to specify the workflow states as pipelines
     1. Update the client
       1. Insight - wow - async is still really hard!
+  1. _TODO_: Should we weave API documentation into this? Especially considering that most folks seem to be using it to generate clients and therefore might not run into some of these issues??
   1. Conclusion 
     1. The process of starting early, even with a read-only API enabled us to gain valuable insights early, before there was a bunch of work that might be thrown away
     1. Async is hard - promises can help, but it's still hard
@@ -71,7 +72,66 @@
         1. To be addressed in the next module
 1. Module 3 - Representations
   1. Recap the state of the resource model
+    1. Seems to be a complete picture of a basic bug management domain
+    1. There are 2 major challenges with the implementation at present
+      1. Resources are highly partitioned, and while link-driven, add quite a bit of complexity to the client in dealing with all of the async calls
+      1. Changes to the server resources (like those required when we extended the data model to support workflow states) caused disruption on the client
+    1. We also haven't yet dealt with the issue of API documentation
+  1. Goals for this module, then
+    1. Explore how media types can address some of the challenges that we have in the current resource model (from the perspective fo the client)
+    1. Address pros/cons of different media types
+      1. What's the goal?
+      1. What's the impact on the server?
+      1. What's the impact ont the client?
+      1. Other impacts?
+  1. Review vanilla JSON media type
+    1. What's the goal?
+      1. [design goals](https://www.ietf.org/rfc/rfc4627.txt) were for it to be minimal, portable, textual, and a subset of JavaScript
+    1. What's the impact to the server?
+      1. Easy storage if using many document databases such as MongoDB
+    1. What's the impact to the client?
+      1. As a basic serialization format, there's no way to know what's a link vs. what's data. That comprehension logic has to be baked into the client code, creating coupling between the client code and the data.
+    2. Other impacts?
+      1. API documentation
+        1. DEMO: Swagger documentation for vanilla JSON API definition
+        1. 
+  1. HAL-JSON
+    1. What's the goal?
+      1. [HAL](http://stateless.co/hal_specification.html) provides a set of conventions for expressing hyperlinks in either JSON or XML
+      1. Explanation of HAL's data model
+    1. DEMO: Representing RESTbugs as HAL-JSON
+      1. _TODO_: attempt to add the HAL representations in the same directory as the vanilla JSON documents - we can then use this when addressing content negotiation
+      1. Modify the server representations to show what our data model will look like represented as HAL
+      1. Modify the client code to consume the HAL resources
+        1. One of the benefits of more specific media types like HAL is that there are client libraries written for them, so we'll get to see how much those help
+        1. client - [hyperagent](https://github.com/weluse/hyperagent)
+        1. Hyperagent appears to provide 2 main features
+          1. Use of promises to simplify async a bit
+          1. Ability to use Javascript dot notation to access data in the various HAL data sections - as well as the ability to dereference items in the links section
+
+
+  1. JSON-LD
+    1. What's the goal?
+    1. What's the impact on the server?
+    1. What's the impact on the client?
+    1. Other?
+  1. Optimizing the resources for the client
+    1. While HAL and JSON-LD both address the problem of vanilla JSON not expressing links, we still have the 2 key problems addressed at the beginning of the module
+      1. Resources are highly partitioned, and while link-driven, add quite a bit of complexity to the client in dealing with all of the async calls
+      1. Changes to the server resources (like those required when we extended the data model to support workflow states) caused disruption on the client
+    1. To create a simpler client, let's update the index resource so that it contains all of the data that the client will need to render the home page
+    1. We'll do this for each media type and see which one is able to accommodate the changes with the least disruption to the client
+    1. DEMO: Optimizing the index
+      1. JSON
+      2. HAL-JSON
+      3. JSON-LD
   1. Content negotiation
+    1. Over time, a succesfull API will get more and a more diverse set of clients
+    1. These clients will inevitably have different needs with regard to the content types they require
+    1. What is content negotitation?
+    1. Principles for content negotiation
+    1. DEMO: Create CSV representation for bugs that can be processed in Excel
+      1. 
   1. API Documentation
 1. Module 4 - Managing State
 1. Module 5 - Deployment and Conclusion

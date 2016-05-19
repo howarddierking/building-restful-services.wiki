@@ -18,7 +18,7 @@
     1. Code On-Demand
   1. Stepping back - the lens of the Web
   1. How the course will proceed - re-introduction of RESTBugs
-  1. DEMO: infrastructure setup for the course (Vagrant/CoreOS) - e.g. “how the infrastructure will proceed”
+  1. DEMO: infrastructure setup for the course (Docker compose) - e.g. “how the infrastructure will proceed”
   1. Introduction of a RESTful API - Neo4j
   1. DEMO: neo4j API
   1. Preview of upcoming modules
@@ -90,51 +90,141 @@
     1. What's the impact to the server?
       1. Easy storage if using many document databases such as MongoDB
     1. What's the impact to the client?
+      1. As stated earlier, following lots of links means coordinating lots of async operations - and heavy async work is just difficult. It can also prove to be expensive from a network perspective.
       1. As a basic serialization format, there's no way to know what's a link vs. what's data. That comprehension logic has to be baked into the client code, creating coupling between the client code and the data.
     2. Other impacts?
       1. API documentation
         1. DEMO: Swagger documentation for vanilla JSON API definition
-        1. 
+          1. Show how NGINX configuration can be updated to enable cross-origin calls from the online tool http://editor.swagger.io
   1. HAL-JSON
     1. What's the goal?
       1. [HAL](http://stateless.co/hal_specification.html) provides a set of conventions for expressing hyperlinks in either JSON or XML
       1. Explanation of HAL's data model
-    1. DEMO: Representing RESTbugs as HAL-JSON
-      1. _TODO_: attempt to add the HAL representations in the same directory as the vanilla JSON documents - we can then use this when addressing content negotiation
-      1. Modify the server representations to show what our data model will look like represented as HAL
-      1. Modify the client code to consume the HAL resources
+    1. What's the impact on the server?
+      1. DEMO: Representing RESTbugs as HAL-JSON
+        1. _TODO_: attempt to add the HAL representations in the same directory as the vanilla JSON documents - we can then use this when addressing content negotiation
+        1. Modify the server representations to show what our data model will look like represented as HAL
+      1. Recap/thoughts
+        1. HAL-JSON imposes top-level structural constraints on the serialized data model
+        1. The top-level separation between embedded resources and links could prove brittle as the API evolves
+    1. What's the impact on the client?
+      1. DEMO Updating RESTbugs client to consume HAL resources
         1. One of the benefits of more specific media types like HAL is that there are client libraries written for them, so we'll get to see how much those help
         1. client - [hyperagent](https://github.com/weluse/hyperagent)
         1. Hyperagent appears to provide 2 main features
           1. Use of promises to simplify async a bit
           1. Ability to use Javascript dot notation to access data in the various HAL data sections - as well as the ability to dereference items in the links section
-
-
+      1. Recap/thoughts
+        1. The Hyperagent client library does bring some higher level coding constructs, and abstracts away the logic for dereferencing links
+        1. Hyperagent seems like a pretty thin veneer over the HAL data model
+        1. While Hyperagent uses promises to make async a bit easier, it doesn't significantly simplify the async problem
+    1. Other?
+      1. API documentation
+        1. Describe how the more heavy-handed structural aspects of HAL-JSON end up bleeding into the Swagger documentation's models section
+        1. DEMO this if time permits
   1. JSON-LD
     1. What's the goal?
+      1. Design goal is to provide a lightweight, JSON-based serialization for linked data
+      1. While the full details of linked data are beyond the scope of this course, the big idea is that it lets us extend the graph-based approach that we used for resource modeling all the way to the individual properties of resources
+      1. It's also fully valid JSON, so it can be treated like a regular JSON document
     1. What's the impact on the server?
+      1. DEMO: Updating RESTbugs representations for JSON-LD
+        1. Demonstrate that we could introduce no changes to our vanilla JSON representations by simply specifying the right level of details in the @context
+        1. Demonstrate the usefulness of going ahead and taking advantage of embedding JSON-LD's @id construct directly into the body of representations
+      1. Recap/thoughts
+        1. JSON-LD gives the developer the ability to choose the level of impact that the format imposes on representations
+        1. There is some benefit to going ahead and making even links into their own objects consisting only of @id properties - this is to get longer term flexibility which we'll see more of next.
     1. What's the impact on the client?
+      1. DEMO: Update RESTbugs client to consume JSON-LD resources
+        1. Show how when JSON-LD semantics are added to the context, the representations can be consumed using the exact same client code used to process the vanilla JSON representations
+        1. Show how the code can be modified to take advantage of the embedded @id documents
+      1. Recap/thoughts
+        1. A more involved context enables us to treat JSON-LD the same as the vanilla JSON client
+        1. Even the modified resources to support embedded @ids require very little server change
+        1. There is a JSON-LD client library, but it's focus is much more related to linked-data, graph operatiosn which we're not going to get into for this course
     1. Other?
-  1. Optimizing the resources for the client
+      1. API documentation
+        1. Because JSON-LD is a very thin addition to JSON (and sometimes not at all), the impact to API documentation formats like Swagger is negligible
+        1. That said - and this is true of all shown representation examples - API documentation format do not generally deal well with heavily link driven models; and as a result, all will highlight the same limitations of Swagger.
+  1. Conclusion
+    1. We've seen a process that enables rapid prototyping and experimentation with a few different content types
+      1. Getting to consumable quickly is key
+      1. Static files for representations get us there fastest
+      1. Through this process, we not only were able to experiment with different representation formats, but also discovered some gaps in our resource model and were quickly able to correct those
+    1. We've presented 3 different JSON-based content type, each with different goals
+      1. JSON - serialize data in a way that can be easily parsed - especially in JavaScript 
+      1. HAL-JSON - provide hypermedia semantics to JSON documents
+      1. JSON-LD - serialize linked data to JSON
+    1. We've evaluated some of the pros and cons of different serializations through the lens of building a real client
+      1. Async coordination is challenging
+      1. Client libraries don't add as much as we may hope
+    1. And all of this was discovered just creating the first iteration...
+1. Module 4 - Handling Change
+  1. As with any software system, change is inevitable and comes in a variety of forms
+    1. Unfortunately, the way that we tend to model and construct our APIs seems to make far too many assumptions about the relative stability of the world that those APIs operate in
+    1. This module will examine change through 3 different scenarios
+      1. Changing requirements - in this case, performance optimization
+      1. Changing clients - how to support new clients with new representation needs - content negotiation
+      1. Changing business - how to version
+  1. Changing requirements: Optimizing the resources for the client
     1. While HAL and JSON-LD both address the problem of vanilla JSON not expressing links, we still have the 2 key problems addressed at the beginning of the module
       1. Resources are highly partitioned, and while link-driven, add quite a bit of complexity to the client in dealing with all of the async calls
       1. Changes to the server resources (like those required when we extended the data model to support workflow states) caused disruption on the client
     1. To create a simpler client, let's update the index resource so that it contains all of the data that the client will need to render the home page
     1. We'll do this for each media type and see which one is able to accommodate the changes with the least disruption to the client
-    1. DEMO: Optimizing the index
-      1. JSON
-      2. HAL-JSON
-      3. JSON-LD
-  1. Content negotiation
+    1. DEMO: Optimizing the JSON index resource
+      1. Links are treated as string values in properties
+      1. This means that to include additional details for those resources, we need to change all of the resources
+        1. all string values need to become objects
+        1. we need to create a property key for describing a link (taking a cue from HTML, we'll go with 'href')
+        1. this impacts the client code
+          1. _TODO_: follow the same pattern that we did with the JSON-LD demo and simply add a bridge function to dereference the links
+      1. Recap/thoughts
+        1. Meeting this requirement change required changing the structure of the representations
+        1. Server changes were significant enough to require changes to the client
+        1. Changes made the client a good bit similar
+        1. We had to introduce our own convention ('href') for identifying links
+    1. DEMO: Optimizing the HAL-JSON index resource
+      1. Change all of the server resources
+        1. Links need to move to embedded resources 
+        1. This needs to go all the way down the representation model
+      1. Change the client
+        1. Need to change the client code to look for values in a different part of the document
+      1. Recap/thoughts
+        1. Links and embedded resources are segmented at the top level of a representation
+        1. This means that meeting this requirement involves moving JSON from one top level section to another
+        1. This level of change on the server has a significant impact to the client code (moreso than either of the other 2 approachs)
+    1. DEMO: Optimizing the JSON-LD index resource
+      1. Remember when I said that one of the big idea with linked data is that it extends the graph all the way down to the individual properties?
+      1. The implication of treating all levels of the model as a part of the same graph is that it frees the graph from the contraints of the set of documents
+      1. Simply add the properties from the linked resource directly into the index resource
+      1. Adjust the client code to consume those properties from the index rather than from following links
+    1. Conclusion
+      1. This optimization impacted both the client and the server for all representation
+      1. For JSON, string values in representations changed to objects, and a new term was created to represent links
+        1. This was medium impact for the server and medium impact for the client
+      1. For HAL-JSON, data that was found in the _links section was moved to the _embedded section; this flowed all the way down that hierarchy
+        1. This had the highest impact on both the server and the client
+      1. For JSON-LD, because we embedded @ids in the representation earlier, we simply added the properties that we wanted to display
+        1. This had the lowest impact on the server and about the same level of client impact as vanilla JSON
+
+  1. Changing clients: Content negotiation
+    1. When you don't put choices explicitly in the hands of the client, you incentivise the client to make assumptions about your server's logic
     1. Over time, a succesfull API will get more and a more diverse set of clients
     1. These clients will inevitably have different needs with regard to the content types they require
     1. What is content negotitation?
     1. Principles for content negotiation
     1. DEMO: Create CSV representation for bugs that can be processed in Excel
-      1. 
-  1. API Documentation
+  
+  1. Changing business: Versioning
+
 1. Module 4 - Managing State
+
 1. Module 5 - Deployment and Conclusion
+
+
+
+
 
 ## Beyond RESTful Services
 

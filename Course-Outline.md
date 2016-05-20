@@ -207,14 +207,30 @@
         1. This had the highest impact on both the server and the client
       1. For JSON-LD, because we embedded @ids in the representation earlier, we simply added the properties that we wanted to display
         1. This had the lowest impact on the server and about the same level of client impact as vanilla JSON
-
   1. Changing clients: Content negotiation
-    1. When you don't put choices explicitly in the hands of the client, you incentivise the client to make assumptions about your server's logic
     1. Over time, a succesfull API will get more and a more diverse set of clients
     1. These clients will inevitably have different needs with regard to the content types they require
     1. What is content negotitation?
     1. Principles for content negotiation
-    1. DEMO: Create CSV representation for bugs that can be processed in Excel
+      1. The client should always have the ability to choose 
+      1. The most intuitive way for making a choice on the Web is to follow a link; as a result, enable content negotiation through links
+        1. link headers are a natural way to support alternate representations; from a REST perspectve, these are known as representation metadata
+        1. another implication of client-driven content-negotiation via links (in a Web-like manner) is that each alternate representation has it's own URL - it's own resource identifier. Each document is its own resource.
+          1. There is nothing fundamentally incompatible between this approach and REST's notion of resources and representations. It simply extends the notion of a "named thing" to include a document describing another named thing.
+          1. _TODO_: investage and land on strategy for having resources for the abstraction as well as for the document(s) describing the abstraction
+        1. A nice feature of client-driven content negotiation + stable URLs for documents is that the client generally needs to negotiate only the first resources - all emitted links from that point forward are for represenation documents of the same type
+        1. Server-driven content negotiation is a good optimization
+          1. accept header
+    1. DEMO: Support an Excel client
+      1. Create CSV representation for bugs that can be processed in Excel
+    1. Conclusion
+      1. When you don't put choices explicitly in the hands of the client, you incentivise the client to make assumptions about your server's logic
+      1. Make choices explicit using links
+      1. Different representations have their own stable identifiers (URLs)
+      1. Server-driven content negotiation can be a great optimization
+      1. The client needs to be built to handle redirects
+        1. _TODO_: determine scneario to demonstrate this
+
   
   1. Changing business: Versioning
 

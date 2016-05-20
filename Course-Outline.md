@@ -220,7 +220,7 @@
           1. _TODO_: investage and land on strategy for having resources for the abstraction as well as for the document(s) describing the abstraction
         1. A nice feature of client-driven content negotiation + stable URLs for documents is that the client generally needs to negotiate only the first resources - all emitted links from that point forward are for represenation documents of the same type
         1. Server-driven content negotiation is a good optimization
-          1. accept header
+          1. accept header(s) are the typical metadata used
     1. DEMO: Support an Excel client
       1. Create CSV representation for bugs that can be processed in Excel
     1. Conclusion
@@ -231,12 +231,16 @@
       1. The client needs to be built to handle redirects
         1. _TODO_: determine scneario to demonstrate this
 
-  
   1. Changing business: Versioning
+    1. Conditions for versioning
+    1. Principles of versioning
+      1. The version should be explicit and obvious to an observer
+      1. Version selection should be explicit to the client
+      1. Once a version is selected, it should be effortless to stay with that version across links
 
-1. Module 4 - Managing State
+1. Module 5 - Managing State
 
-1. Module 5 - Deployment and Conclusion
+1. Module 6 - Deployment and Conclusion
 
 
 

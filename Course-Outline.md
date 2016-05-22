@@ -84,6 +84,11 @@
       1. What's the impact on the server?
       1. What's the impact ont the client?
       1. Other impacts?
+  1. Principles for representations
+    1. Representation design is _not_ a side effect
+      1. This typically happens when the representation is a generated artifact of a programming framework (e.g. object serialization)
+    1. Client ignores what it doesn't understand
+    1. The selection process should be flexible and incorporate both the client and the server perspectives
   1. Review vanilla JSON media type
     1. What's the goal?
       1. [design goals](https://www.ietf.org/rfc/rfc4627.txt) were for it to be minimal, portable, textual, and a subset of JavaScript
@@ -222,6 +227,7 @@
         1. Server-driven content negotiation is a good optimization
           1. accept header(s) are the typical metadata used
     1. DEMO: Support an Excel client
+      1. _TODO_: create excel client demo using content negotiation
       1. Create CSV representation for bugs that can be processed in Excel
     1. Conclusion
       1. When you don't put choices explicitly in the hands of the client, you incentivise the client to make assumptions about your server's logic
@@ -232,12 +238,18 @@
         1. _TODO_: determine scneario to demonstrate this
 
   1. Changing business: Versioning
+    1. Preface
+      1. If your API is oriented primarily around data rather than function, and if your clients are ignoring what they don't understand, you should not need to version very often compared to a more traditional "API"
     1. Conditions for versioning
+      1. 
     1. Principles of versioning
       1. The version should be explicit and obvious to an observer
       1. Version selection should be explicit to the client
       1. Once a version is selected, it should be effortless to stay with that version across links
-
+    1. Versioning practicalities
+      1. Versioning should assume that a client can ignore what it doesn't understand
+      1. Every change is a potentially breaking change to a client - hence, there's no need to use dot versions or semantic versions
+      1. Because every version is a potentially breaking change, try not to do it often
 1. Module 5 - Managing State
 
 1. Module 6 - Deployment and Conclusion

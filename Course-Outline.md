@@ -23,10 +23,14 @@
   1. DEMO: neo4j API
   1. Preview of upcoming modules
   1. Summary
+
 1. Module 2 - Resource modeling
   1. Recap of the course goals and overview of module goal
     1. Goal of the module is to design a read-only resource model for RESTBugs
     1. Choose RESTBugs features that will drive the model
+  1. Why do we model?
+    1. Enables us to reason about our domain
+    1. By reasoning about the domain, we can automate aspects the domain
   1. How to we typically model resources?
     1. Hierarchically 
     1. Walk through the example scenario
@@ -36,22 +40,24 @@
     1. Walk through the example scenario
   1. DEMO: Create the resources
     1. Use vanilla JSON (this will then provide a starting point for exploring further in Module 3)
-    1. Graph includes the resource and the documents - will discuss extending the graph to the properties themselves when describing linked data and JSON-LD in module 3
-    1. *TODO* - figure out whether we want to deal with the issue of separate resources for the abstract "named thing" and the document(s) that describe the thing
-      1. gut feel at the moment is to deal with this when also dealing with the topic of content negotiation
+      1. will discuss extending the graph to the properties themselves when describing linked data and JSON-LD in module 3
+      1. Graph will not make a distinction between the abstract resource and the document that describes the resource. We will address this in the discussion of content negotiation on module 4
+      1. show the very basic nginx configuration file that we will use to serve the static documents
+      1. cURL the documents to illustrate the accessibility
+        1. Make sure to show the cache headers since this will be a discussion point in the next section
   1. Is this RESTful? Does it matter?
     1. Restate the goals from a REST perspective
       1. Client and server should be able to update independently
         1. Client-server constraint enables the client to update indepedently
         1. Uniform interface constraint enables the server to update independently
       1. Caching should be possible at multiple layers of the system
-        1. _TODO_: does NGINX give the ability to showcase cache management (both headers for client caching as well as intermediate caching)
+        1. mention that while the demo showed only the setting of simple cache headers, using nginx to test gives you the ability to do a lot more experimenting wrt cache settings and intermediary caching
       1. Intermediary components can be used to extend the system without impacting the clients or the servers
         1. Our use of NGINX to serve static illustrates the layered system concept as well - in this implementation, it sits on top of a file system, but it could sit over multiple Web servers and acting as a load balancer, cache, etc.
   1. DEMO: Build a simple Web client to navigate the resources
     1. Describe the design ("hybrid-SPA") _(consider cutting this as it doesn't really add much; may just focus on the home page)_
     1. Don't want to muddy the waters using a markup framework like Angular or React - just JSON and plain old markup generation functions
-    1. Foocus on building out the dashboard page
+    1. Focus on building out the dashboard page
     1. Insights that highlight the value of the process of getting to consumable
       1. Don't use dashes in JSON keys - they keep you from being able to use dot notation in client-side Javascript
       1. Async is really painful
@@ -62,7 +68,6 @@
     1. Update the index resource to specify the workflow states as pipelines
     1. Update the client
       1. Insight - wow - async is still really hard!
-  1. _TODO_: Should we weave API documentation into this? Especially considering that most folks seem to be using it to generate clients and therefore might not run into some of these issues??
   1. Conclusion 
     1. The process of starting early, even with a read-only API enabled us to gain valuable insights early, before there was a bunch of work that might be thrown away
     1. Async is hard - promises can help, but it's still hard
@@ -70,6 +75,7 @@
       1. This is most pronounced in that when we changed the server to accommodate multiple workflow states and pipelines, we caused quite a bit of churn on the client
       1. So at this stage, we have to address the question of whether REST can really deliver on the promise of client/server independent resolution or whether maybe we're still missing something
         1. To be addressed in the next module
+
 1. Module 3 - Representations
   1. Recap the state of the resource model
     1. Seems to be a complete picture of a basic bug management domain
@@ -132,6 +138,8 @@
       1. Design goal is to provide a lightweight, JSON-based serialization for linked data
       1. While the full details of linked data are beyond the scope of this course, the big idea is that it lets us extend the graph-based approach that we used for resource modeling all the way to the individual properties of resources
       1. It's also fully valid JSON, so it can be treated like a regular JSON document
+        1. It accomplishes this in large part by giving every node in the graph a globally scoped name - e.g. a URL
+        1. This has a profound implication in that it frees the meaning of a leaf node (e.g. a property) from the scope of the document that contains it. This can be seen in a more profound way in Module 4 when we want to optimize resources.
     1. What's the impact on the server?
       1. DEMO: Updating RESTbugs representations for JSON-LD
         1. Demonstrate that we could introduce no changes to our vanilla JSON representations by simply specifying the right level of details in the @context
@@ -164,6 +172,7 @@
       1. Async coordination is challenging
       1. Client libraries don't add as much as we may hope
     1. And all of this was discovered just creating the first iteration...
+
 1. Module 4 - Handling Change
   1. As with any software system, change is inevitable and comes in a variety of forms
     1. Unfortunately, the way that we tend to model and construct our APIs seems to make far too many assumptions about the relative stability of the world that those APIs operate in
@@ -183,7 +192,6 @@
         1. all string values need to become objects
         1. we need to create a property key for describing a link (taking a cue from HTML, we'll go with 'href')
         1. this impacts the client code
-          1. _TODO_: follow the same pattern that we did with the JSON-LD demo and simply add a bridge function to dereference the links
       1. Recap/thoughts
         1. Meeting this requirement change required changing the structure of the representations
         1. Server changes were significant enough to require changes to the client
@@ -205,7 +213,9 @@
       1. Simply add the properties from the linked resource directly into the index resource
       1. Adjust the client code to consume those properties from the index rather than from following links
     1. Conclusion
-      1. This optimization impacted both the client and the server for all representation
+      1. For 2 of the 3 representation types, the change on the server *required* changing the clients - which would require versioning the server in order to retain compatibiliy
+        1. This is because those 2 (HAL and JSON) representations required structural change to the documents in order to meet the optimization requirement
+        1. JSON-LD, by contrast, added information without changing structure; clients could choose to continue dereferencing links until ready to upgrade; this means that server versioning would not be required
       1. For JSON, string values in representations changed to objects, and a new term was created to represent links
         1. This was medium impact for the server and medium impact for the client
       1. For HAL-JSON, data that was found in the _links section was moved to the _embedded section; this flowed all the way down that hierarchy
@@ -216,16 +226,48 @@
     1. Over time, a succesfull API will get more and a more diverse set of clients
     1. These clients will inevitably have different needs with regard to the content types they require
     1. What is content negotitation?
+      1. Strategies and mechanics for allowing clients to obtain different representations of a resource
+    1. Styles of content negotiation
+      1. Client-driven content negotiation
+        1. Maximum control for clients
+        1. Can be harder in that clients must be built to do the selection
+      1. Server-driven content negotiation
+        1. Generally easier for clients - attach an accept header and call it done
+        1. Can have unexpected problems for clients in that it's not completely deterministic - the accept header many times contains a list of acceptable types and the server can choose to to return any of those types or a completely different one. 
     1. Principles for content negotiation
-      1. The client should always have the ability to choose 
-      1. The most intuitive way for making a choice on the Web is to follow a link; as a result, enable content negotiation through links
-        1. link headers are a natural way to support alternate representations; from a REST perspectve, these are known as representation metadata
-        1. another implication of client-driven content-negotiation via links (in a Web-like manner) is that each alternate representation has it's own URL - it's own resource identifier. Each document is its own resource.
-          1. There is nothing fundamentally incompatible between this approach and REST's notion of resources and representations. It simply extends the notion of a "named thing" to include a document describing another named thing.
-          1. _TODO_: investage and land on strategy for having resources for the abstraction as well as for the document(s) describing the abstraction
-        1. A nice feature of client-driven content negotiation + stable URLs for documents is that the client generally needs to negotiate only the first resources - all emitted links from that point forward are for represenation documents of the same type
-        1. Server-driven content negotiation is a good optimization
-          1. accept header(s) are the typical metadata used
+      1. The client is in control
+        1. Be deterministic - avoid the situation where the client asks for something and gets back something else and therefore breaks
+        1. This follows the design goal of REST's client-server and uniform interface constraints in that it enables clients and servers to evolve independently
+      1. Maintain transparency
+        1. Consistent with the uniform interface constraint
+      1. Strategies should not be coupled with implementation details (e.g. frameworks, serializers, etc.)
+      1. In general, follow the principles of the Web
+
+    1. Strategies and tactics
+      1. Mint new resources (e.g. URLs) for each representation
+        1. Semantically, this decouples the abstract thing from the document or set of documents that describe that thing into different resources
+        1. our approach thus far already aligns to this strategy!
+        1. A graph-based approach to modeling can be extended in a straightforward manner to accommodate this change
+        1. Each document resource emits link headers ('rel=alternate') specifying all other possible representations
+      1. Mint new resources for the abstraction via extensionless URLs
+        1. These core concept resources should be stable across all representations (and really across all versions)
+      1. Enable server-driven content negotiation for requests made to the abstract resources
+        1. Use the Accept header as input
+        1. There are [different strategies here](https://www.w3.org/2001/tag/doc/alternatives-discovery.html) - they tend to come from the linked data community, though I'm taking some liberties for the sake of practicality
+          1. Strategy: respond with a 303 redirect for requests to the abstract resource to a default document resource
+          1. Strategy: respond with the content of a default document resource and provide appropriate headers to indiciate the resource identifier to the client
+            1. Make sure to include VARY header so as to not break caches (either on content-type or on canonical)
+        1. For the sake of reducing network traffic (e.g. not having 2 requests for every one logical request), I'm going to promote the second approach in this course
+      1. What about emitted links in documents?
+        1. The linked data school of thought - always emit links to the abstract resources because those links could be shared with a client that has different requirements and should always be renegotiated
+        1. I depart from this viewpoint in the context of API development in that in I believe the majority cases will have clients that want to negotiate the content type initially, but then stay with that same content type
+          1. I recommend emitting links that are typed to the negotiated document resource
+          1. There should also be a link in each of those documents to the abstract resource in the event that a client wants to get a "shareable" link
+      1. Show the graph for what all of these links and relationships look like
+
+
+ 
+
     1. DEMO: Support an Excel client
       1. _TODO_: create excel client demo using content negotiation
       1. Create CSV representation for bugs that can be processed in Excel
@@ -245,11 +287,16 @@
     1. Principles of versioning
       1. The version should be explicit and obvious to an observer
       1. Version selection should be explicit to the client
-      1. Once a version is selected, it should be effortless to stay with that version across links
     1. Versioning practicalities
+      1. Once a version is selected, it should be effortless to stay with that version across links
       1. Versioning should assume that a client can ignore what it doesn't understand
       1. Every change is a potentially breaking change to a client - hence, there's no need to use dot versions or semantic versions
       1. Because every version is a potentially breaking change, try not to do it often
+      1. If a document is itself a resource, then creating a new version means simply creating a new document
+
+  1. Conclusions
+    1. The content type chosen for your representations can impact your versioning frequency
+
 1. Module 5 - Managing State
 
 1. Module 6 - Deployment and Conclusion

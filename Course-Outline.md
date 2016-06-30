@@ -298,6 +298,30 @@
     1. The content type chosen for your representations can impact your versioning frequency
 
 1. Module 5 - Managing State
+  1. Introduce the demo
+    1. Scenarios addressed
+      1. Create and update issues 
+      1. Make assignments
+      1. Move through different workflow steps
+    1. Technology
+      1. We've com a long way using nginx to manage read only requests, but the amount of nginx configuration starts becoming cumbersome in trying to simulate mutations
+      1. As such, we're going to start module 5 with a more traditional application architecture
+        1. API layer in Node
+        1. Back end database using rethink db
+      1. We're not going to go into all the details of getting to parity with the static file API, but the code is available
+  1. General challenges of managing state changes with REST
+    1. The hypermedia constraint
+      1. Go into the details of the challenges with the different hypermedia camps (custom profiles -- forms)
+  1. State management with vanilla JSON
+    1. Because JSON doesn't have any hypermedia affordances by itself, you as the designer need to either come up with your own if you want to drive state changes with hypermedia, or you can simply not follow the constraint and use an API definition language like Swagger to convey state change details out of band
+      1. To be clear, this does make the API not RESTful
+      1. It is understandable how developers arive at this place though when looking at some of the challenges in alternate approaches 
+    1. Demo: JSON
+      1.
+  1. State management using HAL-JSON
+  1. State management using JSON-LD + Hydra
+
+
 
 1. Module 6 - Deployment and Conclusion
 

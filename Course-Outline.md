@@ -107,6 +107,11 @@
       1. API documentation
         1. DEMO: Swagger documentation for vanilla JSON API definition
           1. Show how NGINX configuration can be updated to enable cross-origin calls from the online tool http://editor.swagger.io
+          1. Show how client is generated for swagger documentation
+            1. use editor.swagger.io for this
+            1. generate package from browserify
+            1. What would the client look like as a result
+            1. Key point - by taking the swagger approach, concerns such as versioning are managed the same way as any code API
   1. HAL-JSON
     1. What's the goal?
       1. [HAL](http://stateless.co/hal_specification.html) provides a set of conventions for expressing hyperlinks in either JSON or XML
@@ -222,6 +227,7 @@
         1. This had the highest impact on both the server and the client
       1. For JSON-LD, because we embedded @ids in the representation earlier, we simply added the properties that we wanted to display
         1. This had the lowest impact on the server and about the same level of client impact as vanilla JSON
+
   1. Changing clients: Content negotiation
     1. Over time, a succesfull API will get more and a more diverse set of clients
     1. These clients will inevitably have different needs with regard to the content types they require
@@ -242,7 +248,6 @@
         1. Consistent with the uniform interface constraint
       1. Strategies should not be coupled with implementation details (e.g. frameworks, serializers, etc.)
       1. In general, follow the principles of the Web
-
     1. Strategies and tactics
       1. Mint new resources (e.g. URLs) for each representation
         1. Semantically, this decouples the abstract thing from the document or set of documents that describe that thing into different resources
@@ -264,21 +269,9 @@
           1. I recommend emitting links that are typed to the negotiated document resource
           1. There should also be a link in each of those documents to the abstract resource in the event that a client wants to get a "shareable" link
       1. Show the graph for what all of these links and relationships look like
-
-
- 
-
-    1. DEMO: Support an Excel client
-      1. _TODO_: create excel client demo using content negotiation
-      1. Create CSV representation for bugs that can be processed in Excel
-    1. Conclusion
-      1. When you don't put choices explicitly in the hands of the client, you incentivise the client to make assumptions about your server's logic
-      1. Make choices explicit using links
-      1. Different representations have their own stable identifiers (URLs)
-      1. Server-driven content negotiation can be a great optimization
-      1. The client needs to be built to handle redirects
-        1. _TODO_: determine scneario to demonstrate this
-
+    1. DEMO: Content negotiation
+      1. NGINX configuration is already written in module5-a demo.conf file. Script out demo from that code
+      
   1. Changing business: Versioning
     1. Preface
       1. If your API is oriented primarily around data rather than function, and if your clients are ignoring what they don't understand, you should not need to version very often compared to a more traditional "API"
